@@ -1,10 +1,31 @@
-# LocalMonitor
+<h1 align="center">LocalMonitor</h1>
 
-LocalMonitor is a native macOS dashboard for host health and local AI. Use it to see which processes are busy, follow an MLX-One request through queueing, prefill, and decode, and check whether a prompt fits a model’s context before you run it.
+<p align="center">
+  <strong>Native macOS monitoring for local AI.</strong><br>
+  See Mac resource pressure, MLX-One inference activity, and token budgets in one app.
+</p>
+
+<p align="center">
+  <a href="https://github.com/SSusantAchary/Local-Monitor/releases/tag/v0.1.0"><strong>Download v0.1.0</strong></a>
+  · <a href="#connect-mlx-one">Quickstart</a>
+  · <a href="#local-ai-monitoring-at-a-glance">Comparison</a>
+  · <a href="#architecture-and-references">Architecture</a>
+  · <a href="screenshots/demo/">Screenshots</a>
+</p>
+
+---
+
+## Why LocalMonitor
+
+When a local model slows down, you need to see what the Mac was doing, where the request spent its time, and how much context the workload used.
+
+1. **See what competed for resources.** Track CPU, memory pressure, swap, and thermal state alongside the processes running on your Mac.
+2. **Find where the request spent its time.** Inspect queue time, time to first token, and prefill and decode throughput alongside host activity on the timeline.
+3. **Check context before running a prompt.** Count plain text or formatted chat with the model’s tokenizer, reserve output tokens, and see whether the request fits.
+
+> **Current scope · v0.1.0** — Development preview for Apple Silicon and macOS 15+. Host monitoring runs on its own. Workload telemetry and the Token Calculator use a compatible MLX-One runtime. Live agent tracing requires an adapter.
 
 ![LocalMonitor demo workspace with illustrative data](screenshots/demo.gif)
-
-[Browse the 13 demo screens](screenshots/demo/)
 
 ## Download
 
@@ -22,6 +43,22 @@ Requires **macOS 15 or newer** on Apple Silicon. Open `LocalMonitor-v0.1.0-arm64
 | Benchmark Lab and Model Fit | Run a benchmark on demand against a connected runtime and estimate memory requirements with documented assumptions. |
 
 Host monitoring works as soon as the app starts. In **Settings → MLX-One connection**, use the port of your local server and enter its API key if configured. **Settings → Workspace → Demo workspace** opens the illustrated dashboard from the GIF. Agent and tool activity requires instrumented client traces.
+
+## Local AI monitoring at a glance
+
+| Capability | **LocalMonitor v0.1.0** | Anubis OSS | mlxtop | llmwatch |
+| --- | --- | --- | --- | --- |
+| Interface on macOS | Native app | Native app | Terminal | Terminal |
+| Host telemetry | CPU, memory pressure, swap, disk, network | CPU, GPU, memory, power, thermals | Memory, paging, GPU | RAM, swap, disk, top processes |
+| Inference metrics | Queue, cache, TTFT, prefill and decode | Benchmark throughput and TTFT | Token rates, queue and cache by engine | Ollama throughput and context |
+| **Preflight token calculator** | **Plain text, formatted chat, and context budget** | — | — | — |
+| History | **SQLite host and request timeline** | Saved benchmark runs and reports | Live history, recording and replay | OpenCode usage totals |
+| Agent visibility | Agents & Tools dashboard¹ | — | Per-session inference and Splash attribution | OpenCode session tokens and cost |
+| Runtime coverage | MLX-One | Ollama, LM Studio, MLX-LM, and other compatible servers | Ollama, LM Studio, llama.cpp, and others | Ollama with OpenCode session stats |
+
+¹ The Agents & Tools dashboard needs an instrumented client. A live agent adapter is pending for LocalMonitor. Its full inference metrics and Token Calculator require a compatible MLX-One build. **—** indicates no equivalent feature found in the cited documentation.
+
+Sources reviewed December 2026. [Anubis OSS features](https://github.com/uncSoft/anubis-oss#features) · [mlxtop documentation](https://github.com/maximpri/mlxtop#readme) · [llmwatch documentation](https://avinashpeyyety.github.io/llmwatch/)
 
 ## Connect MLX-One
 
