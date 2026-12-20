@@ -1,137 +1,67 @@
 # LocalMonitor
 
-Native macOS monitor for host resources and local MLX-One inference. It combines live host telemetry, MLX-One runtime telemetry, local SQLite history, and a design-kit workspace for analytics, agents, performance, benchmarks, hardware, model fit, storage, and reports.
+LocalMonitor is a native macOS dashboard for host health and local AI. Use it to see which processes are busy, follow an MLX-One request through queueing, prefill, and decode, and check whether a prompt fits a model’s context before you run it.
 
-![LocalMonitor demo](screenshots/demo.gif)
+![LocalMonitor demo workspace with illustrative data](screenshots/demo.gif)
 
-All 13 screens are in [`screenshots/demo/`](screenshots/demo/).
+[Browse the 13 demo screens](screenshots/demo/)
 
-## Requirements
+## Download
 
-- Apple Silicon Mac running macOS 15 or newer
-- Swift 6 / Xcode command line tools
-- Rust and Cargo
-- MLX-One pinned to the tested source revision below
+[Download LocalMonitor v0.1.0 for Apple Silicon](https://github.com/SSusantAchary/Local-Monitor/releases/tag/v0.1.0)
 
-## Pinned MLX-One runtime
+Requires **macOS 15 or newer** on Apple Silicon. Open `LocalMonitor-v0.1.0-arm64.dmg` and drag LocalMonitor into Applications. This is an ad hoc-signed development preview. macOS Gatekeeper may block the downloaded app pending Developer ID signing and notarization. [Apple macOS distribution guide](https://developer.apple.com/macos/distribution/) · [Apple notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
-LocalMonitor M1 is tested against MLX-One **0.1.6** from the adjacent checkout:
+## What you can do
 
-- Repository: `mlx-one-monitor`
-- Commit: `16ab557de6799c16121da46a10093af474c175d9`
-- Version reported by the CLI: `0.1.6`
+| View | What it shows |
+| --- | --- |
+| Overview and Processes | CPU, memory pressure, thermal state, swap, storage, network, and per-process CPU, memory footprint, and available disk I/O. |
+| Workloads and Timeline | MLX-One model activity, queue and slot usage, cached and generated tokens, time to first token, and prefill and decode throughput alongside host metrics. |
+| Token Calculator | Count plain-text or formatted chat tokens with the model’s tokenizer. Reserve space for output and check for context overflow. |
+| Benchmark Lab and Model Fit | Run a benchmark on demand against a connected runtime and estimate memory requirements with documented assumptions. |
 
-The installed PyPI `mlx-one 0.1.3` package does not expose the compact runtime telemetry used by this slice. Run the pinned checkout from source, for example:
+Host monitoring works as soon as the app starts. In **Settings → MLX-One connection**, use the port of your local server and enter its API key if configured. **Settings → Workspace → Demo workspace** opens the illustrated dashboard from the GIF. Agent and tool activity requires instrumented client traces.
+
+## Connect MLX-One
+
+LocalMonitor uses MLX-One as its inference and tokenization backend. It connects over IPv4 loopback and reads the runtime’s compact telemetry. The calculator also uses `GET /v1/tokenizers` and `POST /v1/tokenize`; choose an MLX-One build that exposes those routes. The [MLX-One terminal-monitor baseline](https://github.com/SSusantAchary/mlx-one/tree/16ab557de6799c16121da46a10093af474c175d9) provides compact runtime telemetry. The full integration was tested with additional local MLX-One changes, so that baseline alone does not provide all calculator and request-history features. [MLX-One source](https://github.com/SSusantAchary/mlx-one)
+
+With a compatible MLX-One environment activated, start a local runtime:
 
 ```sh
-PYTHONPATH=/path/to/mlx-one-monitor/src python -m mlx_one.cli serve Qwen/Qwen2.5-0.5B \
-  --offline --host 127.0.0.1 --port 8899 --parallel 2 --queue-size 4 \
-  --context-length 1024 --api-key localmonitor-test
+mlx-one serve Qwen/Qwen2.5-0.5B \
+  --host 127.0.0.1 --port 8899 --context-length 1024
 ```
 
-The pinned checkout includes the M1 telemetry contract additions in `src/mlx_one/server/monitoring.py` and `src/mlx_one/server/generation_engine.py`: opaque `request_id`, `runtime_instance_id`, `model_id`, `finish_reason`, model TTFT, queue/prefill/decode timings, prefill/decode rates, `actual_prefill_tokens`, context occupancy, memory, and cache fields.
+Set the LocalMonitor connection port to `8899`. Host monitoring remains available when the runtime stops.
 
-## Build and test
+## Local data
+
+LocalMonitor stores host samples, request metrics, timeline markers, and sampled process contributors under `~/Library/Application Support/LocalMonitor/history.sqlite3`. Settings control retention, process-name storage, and deletion. Token Calculator input stays in memory. The history store uses SQLite write-ahead logging. [SQLite WAL documentation](https://sqlite.org/wal.html)
+
+This preview has known limits in history export redaction and storage-cap enforcement. Review exported data before sharing it. Host and inference metrics vary by macOS permissions and runtime capabilities.
+
+## Build from source
+
+Install Swift 6 through Xcode or the Xcode command line tools, plus Rust and Cargo.
 
 ```sh
-cd local_apps/LocalMonitor
+git clone https://github.com/SSusantAchary/Local-Monitor.git
+cd Local-Monitor
 make test
 make run
 ```
 
-In a restricted workspace where SwiftPM cannot start its manifest sandbox:
+`make test` runs the Rust and Swift suites and builds the release executable. To package an app and DMG locally, run `make package`.
 
-```sh
-make test SWIFT_BUILD_FLAGS=--disable-sandbox
-```
+## Architecture and references
 
-`make test` runs the Rust counter tests, the Swift fixture and lifecycle tests, and the release build.
+- **Swift and SwiftUI** for the app, charts, connection settings, and runtime transport. [Apple Swift Charts](https://developer.apple.com/documentation/charts)
+- **C++** for Mach and Darwin host and process sampling. macOS reports thermal state through Foundation. [Apple thermal state documentation](https://developer.apple.com/documentation/foundation/processinfo/thermalstate-swift.enum)
+- **Rust and SQLite** for counter rates, history persistence, rollups, and timeline queries. [SQLite WAL documentation](https://sqlite.org/wal.html)
+- **Design inspiration** for at-a-glance Mac health and plain-language resource status. [Brello Mac Health](https://brello.ai/mac/health/)
 
-## Live M1 verification
+## License
 
-With the pinned server running on port 8899:
-
-```sh
-python scripts/verify_m1_live.py \
-  --url http://127.0.0.1:8899 \
-  --key localmonitor-test \
-  --model Qwen/Qwen2.5-0.5B \
-  --benchmark-runs 5
-```
-
-The script runs cold/warm prefix-reuse requests, a small output-limit request, a near-context request, a cancelled mid-stream request, a concurrency probe for slots and queue depth, repeated-poll checks, and a monitor-off/on prefill and decode benchmark.
-
-Run the Swift live checks against the same server:
-
-```sh
-LOCALMONITOR_LIVE_PORT=8899 \
-LOCALMONITOR_LIVE_KEY=localmonitor-test \
-LOCALMONITOR_LIVE_TOKEN_ACCEPTANCE=1 \
-LOCALMONITOR_LIVE_EXPECT_REQUESTS=5 \
-swift test --filter 'MLXOneTests/testLive'
-```
-
-To verify host sampling continues after the runtime stops, start the following test, then stop the server while it waits:
-
-```sh
-LOCALMONITOR_LIVE_PORT=8899 \
-LOCALMONITOR_LIVE_KEY=localmonitor-test \
-LOCALMONITOR_LIVE_STOP_TEST=1 \
-swift test --filter 'MonitorTests/testLiveHostSamplingContinuesAfterRuntimeStops'
-```
-
-## Live M2 verification
-
-```sh
-make build
-python3 scripts/verify_m2_live.py
-```
-
-The probe checks host counters and process accounting against macOS reference tools. On Apple Silicon running macOS 15.8.3, the single-core burner measured 99.4% in LocalMonitor and 97.5% in `ps`. The probe returned zero failures. SwiftPM fixture tests separately cover sampling gaps, counter regression, and PID reuse.
-
-## M3 history and timeline
-
-LocalMonitor persists host samples, MLX-One request summaries, markers, top process contributors, and rollups in a local SQLite database at `~/Library/Application Support/LocalMonitor/history.sqlite3`.
-
-- Raw host samples: 24 hours by default
-- 1-minute rollups: 7 days by default
-- 5-minute rollups: 30 days by default
-- Request summaries: 7 days by default
-- Database + WAL cap: 100 MiB by default
-- Prompts, completions, environment values, command arguments, and credentials are never stored or exported
-- Process names and model IDs are redacted by default in exports
-
-The Timeline view provides aligned request, CPU, memory pressure, swap, disk, network, and thermal tracks with gap rendering, markers, time scrubbing, request inspection, per-model token rollups, and deterministic temporal explanations. Settings control retention, process-name storage, and deletion.
-
-Run the M3 replay and history checks:
-
-```sh
-swift test --filter HistoryStoreTests
-```
-
-The replay test covers startup, queueing, warm decode, constrained memory, markers, gap rendering, redacted export, restart recovery, retention, corrupt-database recovery, and a 30-day query performance check.
-
-## Package as DMG
-
-```sh
-make package
-```
-
-This builds the release binary, creates `build/LocalMonitor.app` with an ad hoc signature, and produces `build/LocalMonitor-0.1.0-development-arm64.dmg` containing the app and an Applications symlink. Set `LOCALMONITOR_SIGN_IDENTITY` to a Developer ID identity to sign with hardened runtime instead of ad hoc.
-
-## Design workspace
-
-LocalMonitor opens in **live monitoring** mode and shows this Mac's real telemetry. Turn on **Settings → Workspace → Demo workspace** to view the design kit screens with illustrative fixtures:
-
-- Overview: inference health, unified memory, decode/TTFT/GPU/power sparklines, connected models, hardware activity and diagnostics
-- Live Activity: active workloads, modality capabilities, selected workload pipeline and menu bar preview
-- Usage Analytics: token consumption, modality distribution, model usage and agent/tool activity
-- Inference Performance: request trace waterfall, context/KV cache, throughput trends and bottleneck analysis
-- Benchmark Lab: prior baseline examples, Model Fit estimate and model comparison table
-- Model Fit: architecture-aware memory range with explicit assumptions
-
-Every demo screen carries an **Illustrative data** chip, the sidebar footer reads **DEMO WORKSPACE**, and the footer states that the sample UI is not a production reading. The menu bar follows the same mode. In live mode, unavailable metrics are shown as unavailable rather than invented. Benchmark Lab runs only on explicit click against the connected MLX-One runtime and keeps failed, timed-out and cancelled runs visible.
-
-## Scope
-
-LocalMonitor includes MLX-One workload telemetry (M1), the Token Calculator (M1b), host and process attribution (M2), persistent timeline and history (M3), and the design-kit workspace with Benchmark Lab and Model Fit. Native release packaging (M4) remains. Physical-Mac sleep/wake verification for M2 remains a manual hardware check.
+[Apache License 2.0](LICENSE).
