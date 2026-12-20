@@ -1,0 +1,7 @@
+.build/
+engine/target/
+build/
+.DS_Store
+*.dmg
+*.app/
+scripts/generate_synthetic_history.py

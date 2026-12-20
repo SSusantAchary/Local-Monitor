@@ -1,0 +1,68 @@
+{
+  "backend": "mlx",
+  "device": "gpu",
+  "model": {
+    "id": "Qwen/Qwen2.5-0.5B",
+    "architecture": "qwen2",
+    "context_length": 32768,
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "quantization": {}
+  },
+  "prompt_tokens": 20,
+  "generated_tokens": 1,
+  "tokens_per_second": 3.5,
+  "time_to_first_token_ms": 286.4,
+  "generation_latency_ms": 286.6,
+  "context_used": 21,
+  "memory_used_bytes": 991211272,
+  "memory_peak_bytes": 1036962748,
+  "reused_prompt_tokens": 0,
+  "cache_bytes": 3145728,
+  "cache_backend": "dense",
+  "server": {
+    "context_length": 32768,
+    "inference_mode": "reference_dense",
+    "cache_backend": "dense",
+    "parallel": 2,
+    "queue_size": 4,
+    "cache_type_k": "f16",
+    "cache_type_v": "f16"
+  },
+  "scheduler": {
+    "active_slots": 0,
+    "parallel_slots": 2,
+    "queue_depth": 0,
+    "queue_capacity": 4,
+    "submitted_requests": 1,
+    "completed_requests": 1,
+    "cancelled_requests": 0,
+    "timed_out_requests": 0,
+    "failed_requests": 0,
+    "rejected_requests": 0,
+    "latency_p50_ms": 286.6,
+    "latency_p95_ms": 286.6,
+    "latency_p99_ms": 286.6,
+    "ttft_p50_ms": 286.4
+  },
+  "cache": {
+    "physical_bytes": 0,
+    "logical_bytes": 0,
+    "allocated_bytes": 0,
+    "budget_bytes": 536870912,
+    "prefix_entries": 0,
+    "prefix_hits": 0,
+    "prefix_misses": 0,
+    "prefix_hit_rate": 0.0,
+    "prefix_tokens_reused": 0,
+    "active_handles": 0,
+    "backend": "dense",
+    "block_size_tokens": 32
+  },
+  "inference": {
+    "memory_pressure": {
+      "state": "normal"
+    }
+  },
+  "active_request": null,
+  "recent_requests": []
+}

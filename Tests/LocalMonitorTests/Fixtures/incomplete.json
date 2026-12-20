@@ -1,0 +1,25 @@
+{
+  "backend": "mlx",
+  "model": {
+    "id": "org/incomplete-model",
+    "context_length": 4096
+  },
+  "scheduler": {
+    "active_slots": 0,
+    "parallel_slots": 1,
+    "queue_depth": 0
+  },
+  "active_request": null,
+  "recent_requests": [
+    {
+      "request_id": "req-incomplete-0001",
+      "runtime_instance_id": "runtime-incomplete-0001",
+      "model_id": "org/incomplete-model",
+      "finished_at": 1766000002.0,
+      "status": "Done",
+      "finish_reason": "stop",
+      "prompt_tokens": 12,
+      "generated_tokens": 3
+    }
+  ]
+}

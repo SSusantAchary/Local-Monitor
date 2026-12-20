@@ -1,0 +1,46 @@
+{
+  "future_field": {
+    "anything": true
+  },
+  "model": {
+    "id": "org/future-model",
+    "architecture": "future",
+    "context_length": 8192,
+    "quantization": {
+      "bits": 4
+    }
+  },
+  "scheduler": {
+    "active_slots": 1,
+    "parallel_slots": "two",
+    "queue_depth": 0,
+    "future_counter": 99
+  },
+  "cache": {
+    "physical_bytes": "not-a-number",
+    "prefix_entries": 3
+  },
+  "inference": {
+    "latest_completed_request": {
+      "time_to_first_token_ms": 123.4,
+      "decode_tokens_per_second": 55.5,
+      "queue_ms": 4.2
+    }
+  },
+  "active_request": {
+    "phase": "warming",
+    "generated_tokens": 4,
+    "max_tokens": 16,
+    "decode_tokens_per_second": 12.5
+  },
+  "recent_requests": [
+    {
+      "finished_at": 1766000001.0,
+      "status": "Done",
+      "generated_tokens": 8,
+      "decode_rate": 50.0,
+      "duration_ms": 200.0,
+      "future_field": "ignored"
+    }
+  ]
+}

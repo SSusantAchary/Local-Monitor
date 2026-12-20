@@ -1,0 +1,6 @@
+{
+  "error": {
+    "message": "Authentication required",
+    "type": "authentication_error"
+  }
+}
