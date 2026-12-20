@@ -97,7 +97,6 @@ make run
 - **Swift and SwiftUI** for the app, charts, connection settings, and runtime transport. [Apple Swift Charts](https://developer.apple.com/documentation/charts)
 - **C++** for Mach and Darwin host and process sampling. macOS reports thermal state through Foundation. [Apple thermal state documentation](https://developer.apple.com/documentation/foundation/processinfo/thermalstate-swift.enum)
 - **Rust and SQLite** for counter rates, history persistence, rollups, and timeline queries. [SQLite WAL documentation](https://sqlite.org/wal.html)
-- **Design inspiration** for at-a-glance Mac health and plain-language resource status. [Brello Mac Health](https://brello.ai/mac/health/)
 
 ## License
 
